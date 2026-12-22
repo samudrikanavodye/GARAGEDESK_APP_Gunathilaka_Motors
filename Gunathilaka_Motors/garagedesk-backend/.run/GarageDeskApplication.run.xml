@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="GarageDeskApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="MAIN_CLASS_NAME" value="lk.gunathilakamotors.garagedesk.GarageDeskApplication" />
+    <module name="garagedesk-api" />
+    <envs>
+      <env name="DATABASE_URL" value="jdbc:postgresql://localhost:5432/garagedesk" />
+      <env name="DATABASE_USER" value="garagedesk" />
+      <env name="DATABASE_PASSWORD" value="garagedesk" />
+      <env name="JWT_SECRET" value="dev-only-secret-change-me-0123456789abcdef" />
+      <env name="SWAGGER_ENABLED" value="true" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

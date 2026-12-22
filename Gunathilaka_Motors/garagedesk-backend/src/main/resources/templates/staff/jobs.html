@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Job cards')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-7xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <div class="mb-4 flex flex-wrap items-end gap-2">
+    <h1 class="mr-4 text-xl font-semibold text-slate-900">Job cards</h1>
+    <form th:action="@{/staff/jobs}" method="get" class="flex flex-wrap items-end gap-2">
+      <div><label class="label">Status</label>
+        <select class="input" name="status">
+          <option value="open" th:selected="${status == 'open'}">All open</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${status == s}">Status</option>
+          <option value="all" th:selected="${status == 'all'}">Everything</option>
+        </select></div>
+      <div><label class="label">Date</label><input class="input" type="date" name="date" th:value="${date}"></div>
+      <div><label class="label">Search</label><input class="input" name="q" th:value="${q}" placeholder="Plate, customer, phone, JC no."></div>
+      <label th:if="${me.techId() != null}" class="flex items-center gap-1 pb-2 text-sm"><input type="checkbox" name="mine" value="true" th:checked="${mine}"> Only mine</label>
+      <button class="btn" type="submit">Show</button>
+    </form>
+  </div>
+  <section class="card overflow-x-auto">
+    <p th:if="${#lists.isEmpty(rows)}" class="muted">No job cards found.</p>
+    <table class="table" th:unless="${#lists.isEmpty(rows)}">
+      <thead><tr><th>Job</th><th>Date</th><th>Customer</th><th>Vehicle</th><th>Type</th><th>Technician</th><th>Status</th><th class="text-right">Value</th></tr></thead>
+      <tbody>
+      <tr th:each="j : ${rows}">
+        <td><a class="link" th:href="@{/staff/jobs/{id}(id=${j.id})}" th:text="'JC-' + ${j.no}">JC</a></td>
+        <td class="whitespace-nowrap" th:text="${@ui.shortDate(j.date)} + ' ' + ${j.start}">date</td>
+        <td th:text="${j.customerName}">name</td>
+        <td><span class="font-medium" th:text="${j.vehicleReg}">reg</span><br><span class="muted" th:text="${j.vehicleTitle}">title</span></td>
+        <td th:text="${j.type}">type</td>
+        <td th:text="${j.techName}">tech</td>
+        <td><span th:class="${@ui.badge(j.status)}" th:text="${j.status}">status</span></td>
+        <td class="text-right whitespace-nowrap" th:text="${@ui.money(@ui.jobTotal(j))}">Rs</td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

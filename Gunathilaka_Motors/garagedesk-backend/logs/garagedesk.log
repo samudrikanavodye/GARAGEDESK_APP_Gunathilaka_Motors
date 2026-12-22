@@ -1,0 +1,26 @@
+2026-12-20T20:42:20.545+05:30  INFO 27400 --- [garagedesk-api] [main] l.g.garagedesk.GarageDeskApplication     : Starting GarageDeskApplication using Java 21.0.8 with PID 27400 (C:\Users\User\Desktop\FLUTTER APPS\GARAGE APP\Gunathilaka_Motors_V3\garagedesk-backend\target\classes started by User in C:\Users\User\Desktop\FLUTTER APPS\GARAGE APP\Gunathilaka_Motors_V3\garagedesk-backend)
+2026-12-20T20:42:20.564+05:30  INFO 27400 --- [garagedesk-api] [main] l.g.garagedesk.GarageDeskApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-12-20T20:42:32.328+05:30  INFO 27400 --- [garagedesk-api] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-20T20:42:32.473+05:30  INFO 27400 --- [garagedesk-api] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-20T20:42:32.473+05:30  INFO 27400 --- [garagedesk-api] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.40]
+2026-12-20T20:42:32.987+05:30  INFO 27400 --- [garagedesk-api] [main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-20T20:42:32.989+05:30  INFO 27400 --- [garagedesk-api] [main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 12104 ms
+2026-12-20T20:42:35.428+05:30  INFO 27400 --- [garagedesk-api] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-20T20:42:36.076+05:30  INFO 27400 --- [garagedesk-api] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4a122e68
+2026-12-20T20:42:36.082+05:30  INFO 27400 --- [garagedesk-api] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-20T20:42:36.187+05:30  INFO 27400 --- [garagedesk-api] [main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5432/garagedesk (PostgreSQL 16.9)
+2026-12-20T20:42:36.530+05:30  INFO 27400 --- [garagedesk-api] [main] o.f.core.internal.command.DbValidate     : Successfully validated 4 migrations (execution time 00:00.241s)
+2026-12-20T20:42:36.586+05:30  INFO 27400 --- [garagedesk-api] [main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 4
+2026-12-20T20:42:36.598+05:30  INFO 27400 --- [garagedesk-api] [main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-20T20:42:37.184+05:30  INFO 27400 --- [garagedesk-api] [main] l.g.garagedesk.service.PushService       : Push notifications are off (garagedesk.firebase-credentials is not set)
+2026-12-20T20:42:38.461+05:30  INFO 27400 --- [garagedesk-api] [main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name staffAuthenticationProvider
+2026-12-20T20:42:40.488+05:30  INFO 27400 --- [garagedesk-api] [main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-20T20:42:43.603+05:30  INFO 27400 --- [garagedesk-api] [main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-12-20T20:42:43.674+05:30  INFO 27400 --- [garagedesk-api] [main] l.g.garagedesk.GarageDeskApplication     : Started GarageDeskApplication in 24.68 seconds (process running for 28.541)
+2026-12-20T20:46:43.140+05:30  INFO 27400 --- [garagedesk-api] [http-nio-8080-exec-4] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-20T20:46:43.145+05:30  INFO 27400 --- [garagedesk-api] [http-nio-8080-exec-4] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-20T20:46:43.152+05:30  INFO 27400 --- [garagedesk-api] [http-nio-8080-exec-4] o.s.web.servlet.DispatcherServlet        : Completed initialization in 6 ms
+2026-12-20T23:31:13.966+05:30  INFO 27400 --- [garagedesk-api] [SpringApplicationShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-20T23:31:13.981+05:30  INFO 27400 --- [garagedesk-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-20T23:31:14.013+05:30  INFO 27400 --- [garagedesk-api] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-20T23:31:14.034+05:30  INFO 27400 --- [garagedesk-api] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

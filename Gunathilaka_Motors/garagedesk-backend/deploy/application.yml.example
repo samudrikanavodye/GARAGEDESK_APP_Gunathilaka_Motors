@@ -1,0 +1,45 @@
+# GarageDesk server settings for the garage PC.
+# configure.ps1 copies this file to C:\GarageDesk\config\application.yml and fills in the secret
+# and database password. Spring Boot reads config\application.yml next to the jar automatically.
+# Keep this file private: it holds the database password and the token secret.
+
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/garagedesk
+    username: garagedesk
+    password: "__DB_PASSWORD__"
+  # Optional email account for password-reset codes, booking answers and "your car is ready".
+  # Remove the # in front of these lines and fill them in. For Gmail: turn on 2-step verification
+  # and create an App Password for "Mail". Also set garagedesk.mail-from below.
+  #mail:
+  #  host: smtp.gmail.com
+  #  port: 587
+  #  username: garage@gmail.com
+  #  password: "app-password-here"
+  #  properties:
+  #    mail.smtp.auth: true
+  #    mail.smtp.starttls.enable: true
+
+garagedesk:
+  # Signs sign-in tokens. Changing it signs everyone out.
+  jwt-secret: "__JWT_SECRET__"
+  # How long a phone stays signed in (hours). Phones work offline within this time.
+  token-hours: 720
+  # Days of finished jobs and invoices each phone keeps for offline use
+  sync-days: 120
+  timezone: Asia/Colombo
+  # Who may use the staff app and staff web pages from the internet (Cloudflare Tunnel): none | owner | all
+  remote-staff: owner
+  # Sender address for password-reset codes and booking emails. Leave empty if email is not set up.
+  mail-from: ""
+  # Push notifications to the mobile app (optional). Path of the Firebase service-account key file.
+  # See README "Push notifications". Leave empty to turn push off.
+  firebase-credentials: ""
+
+
+logging:
+  file:
+    name: logs/garagedesk.log

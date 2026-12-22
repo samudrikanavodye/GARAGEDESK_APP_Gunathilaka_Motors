@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Error')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<div th:if="${me != null}"><header th:replace="~{staff/fragments :: nav}"></header></div>
+<main class="mx-auto max-w-xl p-6">
+  <div class="card">
+    <h1 class="text-lg font-semibold text-slate-900">
+      <span th:if="${status == 404}">Not found</span>
+      <span th:if="${status == 403}">Not allowed</span>
+      <span th:unless="${status == 404 or status == 403}">Something went wrong</span>
+    </h1>
+    <p class="mt-2 text-sm text-slate-700" th:text="${message}">Message</p>
+    <a class="btn mt-4" th:href="@{/staff}">Back to the dashboard</a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Dashboard')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-7xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <h1 class="mb-4 text-xl font-semibold text-slate-900">Good day, <span th:text="${me.name()}">Name</span></h1>
+
+  <div th:if="${me.isOwner() and !bookingOn}" class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+    Customer booking in the app is off. The owner turns it on in the mobile app: More → Booking settings (opening hours, bays, slot length).
+  </div>
+
+  <div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+    <a th:href="@{/staff/appointments}" class="card hover:border-blue-300">
+      <div class="muted">Booking requests</div>
+      <div class="text-2xl font-semibold" th:text="${#lists.size(requests)}">0</div>
+    </a>
+    <a th:href="@{/staff/board}" class="card hover:border-blue-300">
+      <div class="muted">Open job cards</div>
+      <div class="text-2xl font-semibold" th:text="${#lists.size(openJobs)}">0</div>
+      <div class="muted" th:text="${#lists.size(todayJobs)} + ' today'">0 today</div>
+    </a>
+    <a th:href="@{/staff/jobs(status='Ready')}" class="card hover:border-blue-300">
+      <div class="muted">Ready for pickup</div>
+      <div class="text-2xl font-semibold" th:text="${#lists.size(readyJobs)}">0</div>
+    </a>
+    <a th:if="${unpaid != null}" th:href="@{/staff/invoices}" class="card hover:border-blue-300">
+      <div class="muted">Unpaid invoices</div>
+      <div class="text-2xl font-semibold" th:text="${unpaid.n}">0</div>
+      <div class="muted" th:text="${@ui.money(unpaid.total)}">Rs 0.00</div>
+    </a>
+    <a th:if="${unpaid == null}" th:href="@{/staff/parts(low=true)}" class="card hover:border-blue-300">
+      <div class="muted">Low stock</div>
+      <div class="text-2xl font-semibold" th:text="${#lists.size(lowStock)}">0</div>
+    </a>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <section class="card" th:if="${!#lists.isEmpty(myJobs)}">
+      <h2 class="card-title">My jobs</h2>
+      <ul class="divide-y divide-slate-100">
+        <li th:each="j : ${myJobs}" class="flex items-center justify-between py-2">
+          <a class="link" th:href="@{/staff/jobs/{id}(id=${j.id})}" th:text="'JC-' + ${j.no} + ' · ' + ${j.vehicleReg}">JC</a>
+          <span th:class="${@ui.badge(j.status)}" th:text="${j.status}">Status</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Waiting for an answer</h2>
+      <p th:if="${#lists.isEmpty(requests)}" class="muted">No booking requests waiting.</p>
+      <ul class="divide-y divide-slate-100">
+        <li th:each="a : ${requests}" class="py-2">
+          <a class="link" th:href="@{/staff/appointments/{id}(id=${a.id})}" th:text="${a.customerName} + ' · ' + ${a.vehicleReg}">Customer</a>
+          <div class="muted" th:text="${a.kind} + ' · ' + ${@ui.shortDate(a.date)} + ' ' + ${a.start}">Service · date</div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Today's bookings</h2>
+      <p th:if="${#lists.isEmpty(todayAppointments)}" class="muted">No bookings today.</p>
+      <table class="table" th:unless="${#lists.isEmpty(todayAppointments)}">
+        <tbody>
+        <tr th:each="a : ${todayAppointments}">
+          <td class="w-16 font-medium" th:text="${a.start}">09:00</td>
+          <td><a class="link" th:href="@{/staff/appointments/{id}(id=${a.id})}" th:text="${a.customerName}">Customer</a>
+            <div class="muted" th:text="${a.vehicleReg} + ' · ' + ${a.kind}">Vehicle</div></td>
+          <td class="text-right"><span th:class="${@ui.badge(a.status)}" th:text="${@ui.statusLabel(a.status)}">Status</span></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Today's job cards</h2>
+      <p th:if="${#lists.isEmpty(todayJobs)}" class="muted">No job cards for today.</p>
+      <table class="table" th:unless="${#lists.isEmpty(todayJobs)}">
+        <tbody>
+        <tr th:each="j : ${todayJobs}">
+          <td class="w-16 font-medium" th:text="${j.start}">09:00</td>
+          <td><a class="link" th:href="@{/staff/jobs/{id}(id=${j.id})}" th:text="'JC-' + ${j.no} + ' · ' + ${j.vehicleReg}">JC</a>
+            <div class="muted" th:text="${j.type} + ' · ' + ${j.techName}">Type</div></td>
+          <td class="text-right"><span th:class="${@ui.badge(j.status)}" th:text="${j.status}">Status</span></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" th:if="${!#lists.isEmpty(lowStock)}">
+      <h2 class="card-title">Low stock</h2>
+      <ul class="divide-y divide-slate-100">
+        <li th:each="p : ${lowStock}" class="flex justify-between py-2">
+          <a class="link" th:href="@{/staff/parts/{id}(id=${p.id})}" th:text="${p.name}">Part</a>
+          <span class="text-sm text-red-700" th:text="${@ui.qty(p.stock)} + ' left'">2 left</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Security log')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-6xl p-4">
+  <h1 class="mb-1 text-xl font-semibold text-slate-900">Security log</h1>
+  <p class="muted mb-4">Sign-ins, failed sign-ins, account changes, voids, deletes and booking decisions. Kept for one year. Look out for many failed sign-ins or sign-ins from the internet you do not recognise.</p>
+  <section class="card overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th><th>From</th></tr></thead>
+      <tbody><tr th:each="e : ${events}" th:classappend="${#strings.contains(e.action, 'failed') or #strings.contains(e.action, 'locked') or #strings.contains(e.action, 'refused')} ? 'bg-red-50'">
+        <td class="whitespace-nowrap" th:text="${@ui.when(e.at)}">when</td>
+        <td th:text="${e.actor}">who</td>
+        <td th:text="${e.action}">action</td>
+        <td class="break-all" th:text="${e.detail}">detail</td>
+        <td class="whitespace-nowrap" th:text="${e.ip}">ip</td>
+      </tr></tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

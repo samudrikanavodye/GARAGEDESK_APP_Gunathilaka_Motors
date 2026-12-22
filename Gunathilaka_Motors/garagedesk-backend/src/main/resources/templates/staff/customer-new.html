@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('New customer')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-3xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <a class="link text-sm" th:href="@{/staff/customers}">← Customers</a>
+  <h1 class="mt-2 mb-4 text-xl font-semibold text-slate-900">New customer</h1>
+  <form th:action="@{/staff/customers}" method="post" class="card space-y-3">
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div><label class="label">Name</label><input class="input" name="name" required maxlength="120"></div>
+      <div><label class="label">Phone</label><input class="input" name="phone" required maxlength="30" inputmode="tel"></div>
+      <div><label class="label">Email</label><input class="input" type="email" name="email" maxlength="200"></div>
+      <div><label class="label">Address</label><input class="input" name="address" maxlength="300"></div>
+    </div>
+    <h2 class="pt-2 text-sm font-semibold text-slate-700">First vehicle (optional)</h2>
+    <div class="grid gap-3 sm:grid-cols-5">
+      <div class="sm:col-span-2"><label class="label">Registration no.</label><input class="input uppercase" name="reg" maxlength="20" placeholder="WP CAB-1234"></div>
+      <div><label class="label">Make</label><input class="input" name="make" maxlength="60"></div>
+      <div><label class="label">Model</label><input class="input" name="model" maxlength="60"></div>
+      <div><label class="label">Year</label><input class="input" type="number" name="year" min="1950" max="2030"></div>
+    </div>
+    <div class="w-48"><label class="label">Fuel</label>
+      <select class="input" name="fuel"><option th:each="f : ${fuels}" th:value="${f}" th:text="${f}">Petrol</option></select></div>
+    <button class="btn btn-primary" type="submit">Save customer</button>
+  </form>
+</main>
+</body>
+</html>

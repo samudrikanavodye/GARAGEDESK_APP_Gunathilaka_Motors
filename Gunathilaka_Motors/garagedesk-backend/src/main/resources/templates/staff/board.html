@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Workshop board')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-[1600px] p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <h1 class="mb-4 text-xl font-semibold text-slate-900">Workshop board</h1>
+  <div class="grid gap-3 md:grid-cols-3 xl:grid-cols-5">
+    <section th:each="col : ${columns}" class="rounded-xl bg-slate-200/60 p-2">
+      <h2 class="mb-2 flex items-center justify-between px-1 text-sm font-semibold text-slate-700">
+        <span th:text="${col.key}">Status</span><span class="badge badge-gray" th:text="${#lists.size(col.value)}">0</span>
+      </h2>
+      <p th:if="${#lists.isEmpty(col.value)}" class="px-1 text-xs text-slate-500">Empty</p>
+      <article th:each="j : ${col.value}" class="mb-2 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+        <a class="link text-sm" th:href="@{/staff/jobs/{id}(id=${j.id})}" th:text="'JC-' + ${j.no} + ' · ' + ${j.vehicleReg}">JC</a>
+        <div class="text-sm text-slate-700" th:text="${j.type}">type</div>
+        <div class="text-xs text-slate-500" th:text="${j.customerName} + ' · ' + ${j.techName}">who</div>
+        <div class="text-xs text-slate-500" th:text="${@ui.shortDate(j.date)} + ' ' + ${j.start}">when</div>
+        <div class="mt-2 flex flex-wrap gap-1">
+          <form th:if="${col.key == 'Booked'}" th:action="@{/staff/jobs/{id}/status(id=${j.id})}" method="post">
+            <input type="hidden" name="status" value="In Progress"><input type="hidden" name="back" value="board">
+            <button class="btn btn-sm" type="submit">Start</button></form>
+          <form th:if="${col.key == 'In Progress'}" th:action="@{/staff/jobs/{id}/status(id=${j.id})}" method="post">
+            <input type="hidden" name="status" value="Waiting Parts"><input type="hidden" name="back" value="board">
+            <button class="btn btn-sm" type="submit">Waiting parts</button></form>
+          <form th:if="${col.key == 'In Progress' or col.key == 'Waiting Parts'}" th:action="@{/staff/jobs/{id}/status(id=${j.id})}" method="post">
+            <input type="hidden" name="status" th:value="${col.key == 'Waiting Parts'} ? 'In Progress' : 'Quality Check'"><input type="hidden" name="back" value="board">
+            <button class="btn btn-sm" type="submit" th:text="${col.key == 'Waiting Parts'} ? 'Parts here' : 'To quality check'">Next</button></form>
+          <form th:if="${col.key == 'Quality Check'}" th:action="@{/staff/jobs/{id}/status(id=${j.id})}" method="post">
+            <input type="hidden" name="status" value="Ready"><input type="hidden" name="back" value="board">
+            <button class="btn btn-sm btn-primary" type="submit">Ready</button></form>
+          <form th:if="${col.key == 'Ready' and me.isOffice()}" th:action="@{/staff/jobs/{id}/status(id=${j.id})}" method="post"
+                hx-confirm="Hand over the vehicle and close the job card?">
+            <input type="hidden" name="status" value="Delivered"><input type="hidden" name="back" value="board">
+            <button class="btn btn-sm" type="submit">Delivered</button></form>
+        </div>
+      </article>
+    </section>
+  </div>
+</main>
+</body>
+</html>

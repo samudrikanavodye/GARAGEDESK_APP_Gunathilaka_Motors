@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+# Private settings and keys: never commit
+config/
+*firebase*key*.json
+*-firebase-adminsdk-*.json

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('New job card')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-3xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <a class="link text-sm" th:href="@{/staff/customers/{id}(id=${customer.id})}">← <span th:text="${customer.name}">Customer</span></a>
+  <h1 class="mt-2 mb-4 text-xl font-semibold text-slate-900">New job card (walk-in)</h1>
+  <section class="card">
+    <p th:if="${#lists.isEmpty(vehicles)}" class="text-sm text-red-700">Add a vehicle to this customer first.</p>
+    <form th:unless="${#lists.isEmpty(vehicles)}" th:action="@{/staff/jobs}" method="post" class="space-y-3">
+      <input type="hidden" name="customerId" th:value="${customer.id}">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div><label class="label">Vehicle</label>
+          <select class="input" name="vehicleId" required>
+            <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.reg} + ' · ' + ${v.make} + ' ' + ${v.model}">Vehicle</option>
+          </select></div>
+        <div><label class="label">Job type</label>
+          <select class="input" name="type" required><option th:each="t : ${types}" th:value="${t}" th:text="${t}">Type</option></select></div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-4">
+        <div><label class="label">Date</label><input class="input" type="date" name="date" required th:value="${today}"></div>
+        <div><label class="label">Start</label><input class="input" type="time" name="start" step="900"></div>
+        <div><label class="label">Hours</label><input class="input" type="number" name="hours" min="0.25" max="12" step="0.25" value="1"></div>
+        <div><label class="label">Odometer (km)</label><input class="input" type="number" name="odoIn" min="0" max="5000000"></div>
+      </div>
+      <div><label class="label">Technician</label>
+        <select class="input" name="techId"><option value="">Not assigned yet</option>
+          <option th:each="t : ${techs}" th:value="${t.id}" th:text="${t.name}">Tech</option></select></div>
+      <div><label class="label">Customer's complaint</label><textarea class="input" name="complaint" rows="3" maxlength="2000"></textarea></div>
+      <button class="btn btn-primary" type="submit">Open job card</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

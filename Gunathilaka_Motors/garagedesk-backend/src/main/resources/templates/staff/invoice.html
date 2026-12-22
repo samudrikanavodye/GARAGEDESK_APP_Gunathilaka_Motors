@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Invoice')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-4xl p-4" th:with="t=${@ui.invoiceTotals(inv)}">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <div class="no-print mb-3 flex flex-wrap items-center gap-2">
+    <a class="link text-sm" th:href="@{/staff/invoices}">← Invoices</a>
+    <a th:if="${inv.jobId != null}" class="btn btn-sm ml-auto" th:href="@{/staff/jobs/{id}(id=${inv.jobId})}">Job card</a>
+    <button class="btn btn-sm" type="button" data-print>Print</button>
+  </div>
+
+  <article class="card">
+    <div class="flex flex-wrap justify-between gap-4">
+      <div>
+        <h1 class="text-lg font-semibold" th:text="${garage.name}">Garage</h1>
+        <p class="text-sm text-slate-600" th:text="${garage.address}">address</p>
+        <p class="text-sm text-slate-600" th:text="${garage.phone} + (${#strings.isEmpty(garage.email)} ? '' : ' · ' + ${garage.email})">phone</p>
+        <p class="text-xs text-slate-500" th:if="${!#strings.isEmpty(garage.reg)}" th:text="'Reg. ' + ${garage.reg}">reg</p>
+      </div>
+      <div class="text-right">
+        <h2 class="text-xl font-semibold" th:text="'INV-' + ${inv.no}">INV</h2>
+        <p class="text-sm" th:text="${@ui.date(inv.date)}">date</p>
+        <span th:class="${@ui.badge(inv.status)}" th:text="${inv.status}">status</span>
+      </div>
+    </div>
+    <div class="mt-4 text-sm">
+      <p class="font-medium" th:text="${inv.customerName}">Customer</p>
+      <p th:text="${inv.customerPhone}">phone</p>
+      <p th:text="${inv.vehicleReg} + ' · ' + ${inv.vehicleTitle} + (${inv.jobNo != null} ? ' · JC-' + ${inv.jobNo} : '')">vehicle</p>
+    </div>
+    <table class="table mt-4">
+      <thead><tr><th>Description</th><th class="text-right">Qty / h</th><th class="text-right">Price</th><th class="text-right">Amount</th></tr></thead>
+      <tbody><tr th:each="it : ${inv.items}">
+        <td th:text="${it.desc}">item</td><td class="text-right" th:text="${@ui.qty(it.qty)}">1</td>
+        <td class="text-right" th:text="${@ui.money(it.price)}">price</td><td class="text-right" th:text="${@ui.money(@ui.lineTotal(it.qty, it.price))}">amt</td>
+      </tr></tbody>
+    </table>
+    <dl class="ml-auto mt-3 w-64 space-y-1 text-sm">
+      <div class="flex justify-between"><dt>Subtotal</dt><dd th:text="${@ui.money(t.subtotal)}">x</dd></div>
+      <div class="flex justify-between" th:if="${t.discount.signum() > 0}"><dt>Discount</dt><dd th:text="'− ' + ${@ui.money(t.discount)}">x</dd></div>
+      <div class="flex justify-between" th:if="${t.rate.signum() > 0}"><dt th:text="'VAT ' + ${@ui.qty(t.rate)} + '%'">VAT</dt><dd th:text="${@ui.money(t.tax)}">x</dd></div>
+      <div class="flex justify-between border-t border-slate-200 pt-1 text-base font-semibold"><dt>Total</dt><dd th:text="${@ui.money(t.total)}">x</dd></div>
+      <div class="flex justify-between text-slate-600" th:if="${inv.status == 'Paid'}"><dt>Paid</dt><dd th:text="${inv.method} + ', ' + ${@ui.shortDate(inv.paidAt)}">paid</dd></div>
+    </dl>
+  </article>
+
+  <div class="no-print mt-4 flex flex-wrap gap-4">
+    <form th:if="${inv.status == 'Unpaid'}" th:action="@{/staff/invoices/{id}/pay(id=${inv.id})}" method="post" class="card flex items-end gap-2">
+      <div><label class="label">Payment method</label>
+        <select class="input" name="method"><option th:each="m : ${methods}" th:value="${m}" th:text="${m}">Cash</option></select></div>
+      <button class="btn btn-primary" type="submit">Record payment</button>
+    </form>
+    <form th:if="${me.isOwner() and inv.status != 'Void'}" th:action="@{/staff/invoices/{id}/void(id=${inv.id})}" method="post" class="card"
+          hx-confirm="Void this invoice? The job's parts and labour become editable again.">
+      <button class="btn btn-danger" type="submit">Void invoice</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

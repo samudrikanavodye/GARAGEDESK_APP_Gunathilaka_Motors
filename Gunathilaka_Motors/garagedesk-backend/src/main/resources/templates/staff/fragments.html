@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
+  <title th:text="${title} + ' · GarageDesk'">GarageDesk</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/htmx.min.js}" defer></script>
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="nav" class="no-print bg-slate-800">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-4 py-2">
+    <a th:href="@{/staff}" class="mr-3 text-base font-semibold text-white" th:text="${garageName} ?: 'GarageDesk'">GarageDesk</a>
+    <a th:href="@{/staff}" class="nav-link" th:classappend="${nav == 'dashboard'} ? 'nav-active'">Dashboard</a>
+    <a th:href="@{/staff/appointments}" class="nav-link" th:classappend="${nav == 'appointments'} ? 'nav-active'">
+      Bookings <span th:if="${waiting != null and waiting > 0}" class="ml-1 rounded-full bg-amber-400 px-1.5 text-xs font-bold text-slate-900" th:text="${waiting}">2</span>
+    </a>
+    <a th:href="@{/staff/board}" class="nav-link" th:classappend="${nav == 'board'} ? 'nav-active'">Board</a>
+    <a th:href="@{/staff/jobs}" class="nav-link" th:classappend="${nav == 'jobs'} ? 'nav-active'">Job cards</a>
+    <a th:href="@{/staff/customers}" class="nav-link" th:classappend="${nav == 'customers'} ? 'nav-active'">Customers</a>
+    <a th:href="@{/staff/parts}" class="nav-link" th:classappend="${nav == 'parts'} ? 'nav-active'">Parts</a>
+    <a th:if="${me != null and me.isOffice()}" th:href="@{/staff/invoices}" class="nav-link" th:classappend="${nav == 'invoices'} ? 'nav-active'">Invoices</a>
+    <a th:if="${me != null and me.isOwner()}" th:href="@{/staff/audit}" class="nav-link" th:classappend="${nav == 'audit'} ? 'nav-active'">Security log</a>
+    <div class="ml-auto flex items-center gap-3" th:if="${me != null}">
+      <span class="text-sm text-slate-300"><span th:text="${me.name()}">Name</span> · <span th:text="${me.roleLabel()}">Role</span></span>
+      <form th:action="@{/staff/logout}" method="post" hx-boost="false">
+        <button class="btn btn-sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<div th:fragment="flash" class="no-print">
+  <div th:if="${ok}" class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800" th:text="${ok}">Saved.</div>
+  <div th:if="${error}" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert" th:text="${error}">Error</div>
+</div>
+
+</body>
+</html>

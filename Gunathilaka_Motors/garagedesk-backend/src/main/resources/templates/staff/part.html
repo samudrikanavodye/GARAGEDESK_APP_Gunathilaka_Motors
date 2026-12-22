@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Part')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-5xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <a class="link text-sm" th:href="@{/staff/parts}">← Parts</a>
+  <h1 class="mt-2 mb-1 text-xl font-semibold text-slate-900" th:text="${p.name}">Part</h1>
+  <p class="muted mb-4" th:text="${p.sku} + ' · ' + ${p.cat} + ' · ' + ${@ui.qty(p.stock)} + ' ' + ${p.unit} + ' in stock'">sku</p>
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="card" th:if="${me.isOffice()}">
+      <h2 class="card-title">Stock adjustment</h2>
+      <form th:action="@{/staff/parts/{id}/adjust(id=${p.id})}" method="post" class="space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="label">Change (+ received, − used/damaged)</label><input class="input" type="number" name="change" step="0.01" min="-10000" max="10000" required></div>
+          <div><label class="label">Reason</label><input class="input" name="reason" maxlength="120" placeholder="Received from supplier"></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </section>
+    <section class="card" th:if="${me.isOffice()}">
+      <h2 class="card-title">Details</h2>
+      <form th:action="@{/staff/parts/{id}(id=${p.id})}" method="post" class="space-y-2">
+        <div><label class="label">Name</label><input class="input" name="name" required maxlength="120" th:value="${p.name}"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="label">Category</label><input class="input" name="cat" maxlength="60" th:value="${p.cat}"></div>
+          <div><label class="label">Reorder at</label><input class="input" type="number" name="reorder" min="0" step="0.01" th:value="${p.reorder}"></div>
+          <div><label class="label">Price (Rs)</label><input class="input" type="number" name="price" min="0" step="0.01" required th:value="${p.price}"></div>
+          <div><label class="label">Cost (Rs)</label><input class="input" type="number" name="cost" min="0" step="0.01" th:value="${p.cost}"></div>
+        </div>
+        <button class="btn" type="submit">Save</button>
+      </form>
+    </section>
+    <section class="card md:col-span-2">
+      <h2 class="card-title">Stock movements</h2>
+      <p th:if="${#lists.isEmpty(movements)}" class="muted">No movements yet.</p>
+      <table class="table" th:unless="${#lists.isEmpty(movements)}">
+        <thead><tr><th>When</th><th class="text-right">Change</th><th>Reason</th><th>By</th></tr></thead>
+        <tbody><tr th:each="m : ${movements}">
+          <td th:text="${@ui.when(m.at)}">when</td>
+          <td class="text-right" th:text="${@ui.qty(m.change)}">1</td>
+          <td th:text="${m.reason}">reason</td>
+          <td th:text="${m.author}">who</td>
+        </tr></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+</body>
+</html>

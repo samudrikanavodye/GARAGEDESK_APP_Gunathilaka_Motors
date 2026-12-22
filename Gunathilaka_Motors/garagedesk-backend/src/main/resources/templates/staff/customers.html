@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Customers')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-6xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <div class="mb-4 flex flex-wrap items-end gap-2">
+    <h1 class="mr-4 text-xl font-semibold text-slate-900">Customers</h1>
+    <form th:action="@{/staff/customers}" method="get" class="flex gap-2">
+      <input class="input w-72" name="q" th:value="${q}" placeholder="Name, phone, email or plate" autofocus>
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <a th:if="${me.isOffice()}" class="btn btn-primary ml-auto" th:href="@{/staff/customers/new}">New customer</a>
+  </div>
+  <section class="card overflow-x-auto">
+    <p th:if="${#lists.isEmpty(rows)}" class="muted">No customers found.</p>
+    <table class="table" th:unless="${#lists.isEmpty(rows)}">
+      <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Vehicles</th><th>App</th></tr></thead>
+      <tbody>
+      <tr th:each="c : ${rows}">
+        <td><a class="link" th:href="@{/staff/customers/{id}(id=${c.id})}" th:text="${c.name}">name</a></td>
+        <td th:text="${c.phone}">phone</td>
+        <td th:text="${c.email}">email</td>
+        <td th:text="${c.regs}">regs</td>
+        <td><span th:if="${c.hasApp}" class="badge badge-blue">App user</span></td>
+      </tr>
+      </tbody>
+    </table>
+    <p class="muted mt-2">Showing up to 200. Search to narrow down.</p>
+  </section>
+</main>
+</body>
+</html>

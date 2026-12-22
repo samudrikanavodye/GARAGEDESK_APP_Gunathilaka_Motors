@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Bookings')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-7xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <div class="mb-4 flex flex-wrap items-center gap-2">
+    <h1 class="mr-4 text-xl font-semibold text-slate-900">Bookings</h1>
+    <a class="btn" th:classappend="${tab == 'action'} ? 'btn-primary'" th:href="@{/staff/appointments(tab='action')}">Waiting for an answer</a>
+    <a class="btn" th:classappend="${tab == 'day'} ? 'btn-primary'" th:href="@{/staff/appointments(tab='day')}">Day view</a>
+    <a class="btn" th:classappend="${tab == 'upcoming'} ? 'btn-primary'" th:href="@{/staff/appointments(tab='upcoming')}">Upcoming</a>
+    <a class="btn" th:classappend="${tab == 'past'} ? 'btn-primary'" th:href="@{/staff/appointments(tab='past')}">Past 60 days</a>
+    <a th:if="${me.isOffice()}" class="btn ml-auto" th:href="@{/staff/customers}">New booking: find the customer</a>
+  </div>
+
+  <div th:if="${tab == 'day'}" class="mb-4 flex flex-wrap items-center gap-2">
+    <a class="btn" th:href="@{/staff/appointments(tab='day', date=${prevDay})}">← Previous day</a>
+    <form th:action="@{/staff/appointments}" method="get" class="flex items-center gap-2">
+      <input type="hidden" name="tab" value="day">
+      <input class="input w-44" type="date" name="date" th:value="${day}">
+      <button class="btn" type="submit">Show</button>
+    </form>
+    <a class="btn" th:href="@{/staff/appointments(tab='day', date=${nextDay})}">Next day →</a>
+    <span class="ml-2 font-medium" th:text="${@ui.date(day)}">Day</span>
+  </div>
+
+  <div class="grid gap-4" th:classappend="${tab == 'day'} ? 'lg:grid-cols-3'">
+    <section class="card overflow-x-auto" th:classappend="${tab == 'day'} ? 'lg:col-span-2'">
+      <p th:if="${#lists.isEmpty(rows)}" class="muted">Nothing here.</p>
+      <table class="table" th:unless="${#lists.isEmpty(rows)}">
+        <thead><tr><th>When</th><th>Customer</th><th>Vehicle</th><th>Type</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${rows}">
+          <td class="whitespace-nowrap"><span th:text="${@ui.shortDate(a.date)}">date</span><br><span class="muted" th:text="${a.start} + ' · ' + ${a.minutes} + ' min'">09:00</span></td>
+          <td><span th:text="${a.customerName}">Name</span><br><span class="muted" th:text="${a.customerPhone}">phone</span></td>
+          <td><span class="font-medium" th:text="${a.vehicleReg}">reg</span><br><span class="muted" th:text="${a.vehicleTitle}">title</span></td>
+          <td><span th:text="${a.kind}">Service</span><br><span class="muted" th:text="${a.serviceType}">type</span></td>
+          <td><span th:class="${@ui.badge(a.status)}" th:text="${@ui.statusLabel(a.status)}">Status</span>
+            <div class="muted" th:if="${a.source == 'app'}">from the app</div></td>
+          <td class="text-right"><a class="btn btn-sm" th:href="@{/staff/appointments/{id}(id=${a.id})}">Open</a></td>
+        </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" th:if="${tab == 'day'}">
+      <h2 class="card-title">Free bays</h2>
+      <p th:if="${availability.closed != null}" class="muted" th:text="${availability.closed}">Closed</p>
+      <ul th:if="${availability.closed == null}" class="grid grid-cols-3 gap-2">
+        <li th:each="s : ${availability.slots}" class="rounded-lg border px-2 py-1 text-center text-sm"
+            th:classappend="${s.free > 0} ? 'border-green-200 bg-green-50 text-green-800' : 'border-slate-200 bg-slate-50 text-slate-400'">
+          <div class="font-medium" th:text="${s.start}">09:00</div>
+          <div class="text-xs" th:text="${s.free} + ' free'">2 free</div>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

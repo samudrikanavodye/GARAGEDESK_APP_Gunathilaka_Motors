@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GarageDesk</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="flex min-h-screen items-center justify-center bg-slate-100 p-4">
+<main class="card max-w-md">
+  <h1 class="text-lg font-semibold text-slate-900" th:text="${status == 404} ? 'Page not found' : 'Something went wrong'">Error</h1>
+  <p class="mt-2 text-sm text-slate-600">Check the address, or go back to the start page.</p>
+  <a class="btn mt-4" href="/staff">Staff start page</a>
+</main>
+</body>
+</html>

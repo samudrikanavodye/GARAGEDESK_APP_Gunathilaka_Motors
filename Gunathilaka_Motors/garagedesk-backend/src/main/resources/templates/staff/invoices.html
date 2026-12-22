@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Invoices')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-6xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <div class="mb-4 flex flex-wrap items-center gap-2">
+    <h1 class="mr-4 text-xl font-semibold text-slate-900">Invoices</h1>
+    <a class="btn" th:each="s : ${statusTabs}" th:classappend="${status == s} ? 'btn-primary'"
+       th:href="@{/staff/invoices(status=${s})}" th:text="${s == 'all'} ? 'All' : ${s}">s</a>
+  </div>
+  <section class="card overflow-x-auto">
+    <p th:if="${#lists.isEmpty(rows)}" class="muted">No invoices.</p>
+    <table class="table" th:unless="${#lists.isEmpty(rows)}">
+      <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Vehicle</th><th>Status</th><th class="text-right">Total</th></tr></thead>
+      <tbody><tr th:each="i : ${rows}">
+        <td><a class="link" th:href="@{/staff/invoices/{id}(id=${i.id})}" th:text="'INV-' + ${i.no}">INV</a></td>
+        <td th:text="${@ui.shortDate(i.date)}">date</td>
+        <td th:text="${i.customerName}">name</td>
+        <td th:text="${i.vehicleReg}">reg</td>
+        <td><span th:class="${@ui.badge(i.status)}" th:text="${i.status}">status</span></td>
+        <td class="text-right" th:text="${@ui.money(@ui.invoiceTotals(i).total)}">Rs</td>
+      </tr></tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

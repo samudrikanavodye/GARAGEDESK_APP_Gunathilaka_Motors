@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('New booking')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-4xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <a class="link text-sm" th:href="@{/staff/customers/{id}(id=${customer.id})}">← <span th:text="${customer.name}">Customer</span></a>
+  <h1 class="mt-2 mb-4 text-xl font-semibold text-slate-900">New booking</h1>
+  <div class="grid gap-4 md:grid-cols-3">
+    <section class="card md:col-span-2">
+      <p th:if="${#lists.isEmpty(vehicles)}" class="text-sm text-red-700">Add a vehicle to this customer first.</p>
+      <form th:unless="${#lists.isEmpty(vehicles)}" th:action="@{/staff/appointments}" method="post" class="space-y-3">
+        <input type="hidden" name="customerId" th:value="${customer.id}">
+        <div><label class="label">Vehicle</label>
+          <select class="input" name="vehicleId" required>
+            <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.reg} + ' · ' + ${v.make} + ' ' + ${v.model}">Vehicle</option>
+          </select></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="label">Booking for</label>
+            <select class="input" name="kind"><option th:each="k : ${kinds}" th:value="${k}" th:text="${k}">Service</option></select></div>
+          <div><label class="label">Job type (optional)</label>
+            <select class="input" name="serviceType"><option value="">Choose from booking type</option>
+              <option th:each="t : ${types}" th:value="${t}" th:text="${t}">Type</option></select></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div><label class="label">Date</label><input class="input" type="date" name="date" required th:value="${day}"></div>
+          <div><label class="label">Time</label><input class="input" type="time" name="start" required step="900" value="09:00"></div>
+          <div><label class="label">Minutes</label><input class="input" type="number" name="minutes" min="15" max="720" step="15" th:value="${slotMinutes}"></div>
+        </div>
+        <div><label class="label">Note</label><textarea class="input" name="note" rows="2" maxlength="1000"></textarea></div>
+        <button class="btn btn-primary" type="submit">Save booking (confirmed)</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-title" th:text="'Free bays on ' + ${@ui.shortDate(day)}">Free bays</h2>
+      <form th:action="@{/staff/appointments/new}" method="get" class="mb-3 flex gap-2">
+        <input type="hidden" name="customerId" th:value="${customer.id}">
+        <input class="input" type="date" name="date" th:value="${day}"><button class="btn" type="submit">Show</button>
+      </form>
+      <p th:if="${availability.closed != null}" class="muted" th:text="${availability.closed}">Closed</p>
+      <ul th:if="${availability.closed == null}" class="grid grid-cols-3 gap-2">
+        <li th:each="s : ${availability.slots}" class="rounded-lg border px-2 py-1 text-center text-sm"
+            th:classappend="${s.free > 0} ? 'border-green-200 bg-green-50 text-green-800' : 'border-slate-200 bg-slate-50 text-slate-400'">
+          <div class="font-medium" th:text="${s.start}">09:00</div><div class="text-xs" th:text="${s.free} + ' free'">free</div>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

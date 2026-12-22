@@ -1,0 +1,144 @@
+### GarageDesk API: run these from IntelliJ IDEA Ultimate or the VS Code REST Client
+@base = http://localhost:8080/api
+
+### Health (no sign-in). "setupRequired": true means no account exists yet
+GET {{base}}/health
+
+### First run only: create the garage profile and the owner account (refused once any user exists)
+POST {{base}}/setup
+Content-Type: application/json
+
+{
+  "garage": { "name": "Gunathilaka Motors", "phone": "", "address": "", "taxRate": 0, "labourRate": 3500 },
+  "ownerName": "Owner Name",
+  "email": "owner@example.lk",
+  "password": "ChangeMe2026garage"
+}
+
+### Sign in (copy "token" into @token below)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "owner@example.lk", "password": "ChangeMe2026garage" }
+
+###
+@token = paste-token-here
+
+### Who am I
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### Everything a phone keeps for offline use
+GET {{base}}/sync
+Authorization: Bearer {{token}}
+
+### Staff accounts (owner)
+GET {{base}}/users
+Authorization: Bearer {{token}}
+
+### Add a technician account (owner). Roles: OWNER, ADVISOR, TECHNICIAN
+POST {{base}}/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Technician Name", "email": "tech@example.lk", "role": "technician", "password": "Temporary1pass", "phone": "", "techRole": "Mechanic" }
+
+### Disable an account (signs it out on every phone)
+PATCH {{base}}/users/USER-ID
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "active": false }
+
+### Dashboard figures
+GET {{base}}/dashboard
+Authorization: Bearer {{token}}
+
+### Open job cards
+GET {{base}}/jobs?status=open
+Authorization: Bearer {{token}}
+
+### Book a job for a new customer and vehicle.
+### The Idempotency-Key makes a retried request safe: the server replays the first answer.
+POST {{base}}/jobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: 6f1c2b7e-0000-4000-8000-000000000001
+
+{
+  "newCustomer": { "name": "Customer Name", "phone": "077 000 0000" },
+  "newVehicle":  { "reg": "WP ABC-1234", "make": "Toyota", "model": "Axio", "fuel": "Petrol" },
+  "type": "Oil Change", "date": "2026-12-02", "start": "10:30", "hours": 1, "odoIn": 85000,
+  "complaint": "Booked from api.http"
+}
+
+### Low-stock parts
+GET {{base}}/parts?low=true
+Authorization: Bearer {{token}}
+
+### Unpaid invoices
+GET {{base}}/invoices?status=Unpaid
+Authorization: Bearer {{token}}
+
+### ---------- Customer app ----------
+
+### Garage details and opening hours (no sign-in)
+GET {{base}}/customer/garage
+
+### Customer sign-up (copy "token" into @ctoken)
+POST {{base}}/customer/register
+Content-Type: application/json
+
+{ "name": "Customer Name", "email": "customer@example.lk", "phone": "077 123 4567", "password": "Customer2026car" }
+
+###
+@ctoken = paste-customer-token-here
+
+### Add a vehicle (copy its "id" into @vehicle)
+POST {{base}}/customer/vehicles
+Authorization: Bearer {{ctoken}}
+Content-Type: application/json
+
+{ "reg": "WP CAB-2026", "make": "Toyota", "model": "Aqua", "fuel": "Hybrid" }
+
+###
+@vehicle = paste-vehicle-id-here
+
+### Free times on a day
+GET {{base}}/customer/availability?date=2026-12-10
+Authorization: Bearer {{ctoken}}
+
+### Ask for an inspection
+POST {{base}}/customer/appointments
+Authorization: Bearer {{ctoken}}
+Content-Type: application/json
+
+{ "vehicleId": "{{vehicle}}", "kind": "Inspection", "date": "2026-12-10", "start": "09:00", "note": "Please check the brakes" }
+
+### ---------- Staff: bookings ----------
+
+### Requests waiting for an answer
+GET {{base}}/appointments?status=action
+Authorization: Bearer {{token}}
+
+### Opening hours, bays and booking on/off (owner)
+PUT {{base}}/booking-settings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "enabled": true, "bays": 3, "slotMinutes": 60, "leadHours": 2, "daysAhead": 30, "maxOpenRequests": 3,
+  "hours": [
+    { "weekday": 1, "open": true, "opens": "08:00", "closes": "17:30" },
+    { "weekday": 2, "open": true, "opens": "08:00", "closes": "17:30" },
+    { "weekday": 3, "open": true, "opens": "08:00", "closes": "17:30" },
+    { "weekday": 4, "open": true, "opens": "08:00", "closes": "17:30" },
+    { "weekday": 5, "open": true, "opens": "08:00", "closes": "17:30" },
+    { "weekday": 6, "open": true, "opens": "08:00", "closes": "13:00" },
+    { "weekday": 7, "open": false }
+  ]
+}
+
+### Security log (owner)
+GET {{base}}/audit?limit=50
+Authorization: Bearer {{token}}

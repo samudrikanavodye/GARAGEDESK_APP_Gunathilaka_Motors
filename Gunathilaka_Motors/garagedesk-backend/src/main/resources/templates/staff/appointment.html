@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{staff/fragments :: head('Booking')}"></head>
+<body class="bg-slate-100" hx-boost="true">
+<header th:replace="~{staff/fragments :: nav}"></header>
+<main class="mx-auto max-w-5xl p-4">
+  <div th:replace="~{staff/fragments :: flash}"></div>
+  <a class="link text-sm" th:href="@{/staff/appointments}">← Bookings</a>
+  <div class="mt-2 mb-4 flex flex-wrap items-center gap-3">
+    <h1 class="text-xl font-semibold text-slate-900" th:text="'Booking APT-' + ${a.no}">Booking</h1>
+    <span th:class="${@ui.badge(a.status)}" th:text="${@ui.statusLabel(a.status)}">Status</span>
+    <a th:if="${a.jobId != null}" class="btn btn-sm" th:href="@{/staff/jobs/{id}(id=${a.jobId})}">Open the job card</a>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="card">
+      <h2 class="card-title">Details</h2>
+      <dl class="grid grid-cols-3 gap-y-2 text-sm">
+        <dt class="text-slate-500">Customer</dt>
+        <dd class="col-span-2"><a class="link" th:href="@{/staff/customers/{id}(id=${a.customerId})}" th:text="${a.customerName}">Name</a>
+          <div th:text="${a.customerPhone}">phone</div><div class="muted" th:text="${a.customerEmail}">email</div></dd>
+        <dt class="text-slate-500">Vehicle</dt><dd class="col-span-2" th:text="${a.vehicleReg} + ' · ' + ${a.vehicleTitle}">reg</dd>
+        <dt class="text-slate-500">Asked for</dt><dd class="col-span-2" th:text="${a.kind} + ' (' + ${a.serviceType} + ')'">Service</dd>
+        <dt class="text-slate-500">Time</dt><dd class="col-span-2" th:text="${@ui.date(a.date)} + ' at ' + ${a.start} + ', ' + ${a.minutes} + ' min'">time</dd>
+        <dt class="text-slate-500" th:if="${a.requestedDate != a.date or a.requestedTime != a.start}">First asked</dt>
+        <dd class="col-span-2" th:if="${a.requestedDate != a.date or a.requestedTime != a.start}" th:text="${@ui.date(a.requestedDate)} + ' at ' + ${a.requestedTime}">first</dd>
+        <dt class="text-slate-500">Customer's note</dt><dd class="col-span-2 whitespace-pre-line" th:text="${#strings.isEmpty(a.customerNote)} ? '-' : ${a.customerNote}">note</dd>
+        <dt class="text-slate-500">Garage's note</dt><dd class="col-span-2 whitespace-pre-line" th:text="${#strings.isEmpty(a.staffNote)} ? '-' : ${a.staffNote}">note</dd>
+        <dt class="text-slate-500">Made</dt><dd class="col-span-2" th:text="${@ui.when(a.createdAt)} + (${a.source == 'app'} ? ' in the app' : ' by staff')">when</dd>
+        <dt class="text-slate-500" th:if="${a.decidedBy != ''}">Last action by</dt><dd class="col-span-2" th:if="${a.decidedBy != ''}" th:text="${a.decidedBy}">name</dd>
+      </dl>
+    </section>
+
+    <section class="card" th:if="${me.isOffice() and (a.status == 'Requested' or a.status == 'Proposed' or a.status == 'Confirmed')}">
+      <h2 class="card-title">Answer</h2>
+
+      <form th:if="${a.status != 'Confirmed'}" th:action="@{/staff/appointments/{id}/confirm(id=${a.id})}" method="post" class="mb-4 space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="label">Length (minutes)</label><input class="input" type="number" name="minutes" min="15" max="720" step="15" th:value="${a.minutes}"></div>
+          <div><label class="label">Message to customer</label><input class="input" name="note" maxlength="1000" placeholder="Optional"></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Confirm this time</button>
+      </form>
+
+      <form th:action="@{/staff/appointments/{id}/propose(id=${a.id})}" method="post" class="mb-4 space-y-2 border-t border-slate-100 pt-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="label">New date</label><input class="input" type="date" name="date" required th:value="${a.date}" th:min="${@ui.today()}"></div>
+          <div><label class="label">Time</label><input class="input" type="time" name="start" required step="900" th:value="${a.start}"></div>
+          <div><label class="label">Minutes</label><input class="input" type="number" name="minutes" min="15" max="720" step="15" th:value="${a.minutes}"></div>
+        </div>
+        <input class="input" name="note" maxlength="1000" placeholder="Message, e.g. 'We are full that morning. Is 2 pm fine?'">
+        <button class="btn" type="submit">Offer another time</button>
+      </form>
+
+      <form th:if="${a.status != 'Confirmed'}" th:action="@{/staff/appointments/{id}/decline(id=${a.id})}" method="post"
+            class="space-y-2 border-t border-slate-100 pt-3" hx-confirm="Decline this request?">
+        <input class="input" name="note" maxlength="1000" placeholder="Reason for the customer">
+        <button class="btn btn-danger" type="submit">Decline</button>
+      </form>
+    </section>
+
+    <section class="card" th:if="${me.isOffice() and (a.status == 'Confirmed' or a.status == 'Requested' or a.status == 'Proposed')}">
+      <h2 class="card-title">The car is here</h2>
+      <form th:action="@{/staff/appointments/{id}/arrived(id=${a.id})}" method="post" class="space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="label">Technician</label>
+            <select class="input" name="techId">
+              <option value="">Not assigned yet</option>
+              <option th:each="t : ${techs}" th:value="${t.id}" th:text="${t.name}">Tech</option>
+            </select></div>
+          <div><label class="label">Odometer (km)</label><input class="input" type="number" name="odoIn" min="0" max="5000000"></div>
+        </div>
+        <button class="btn btn-primary" type="submit">Open a job card</button>
+      </form>
+      <div class="mt-4 flex gap-2 border-t border-slate-100 pt-3">
+        <form th:if="${a.status == 'Confirmed'}" th:action="@{/staff/appointments/{id}/no-show(id=${a.id})}" method="post" hx-confirm="Mark as no-show?">
+          <button class="btn" type="submit">No-show</button>
+        </form>
+        <form th:action="@{/staff/appointments/{id}/cancel(id=${a.id})}" method="post" hx-confirm="Cancel this booking? The customer will be told.">
+          <button class="btn btn-danger" type="submit">Cancel booking</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" th:text="'Free bays on ' + ${@ui.shortDate(a.date)}">Free bays</h2>
+      <p th:if="${availability.closed != null}" class="muted" th:text="${availability.closed}">Closed</p>
+      <ul th:if="${availability.closed == null}" class="grid grid-cols-4 gap-2">
+        <li th:each="s : ${availability.slots}" class="rounded-lg border px-2 py-1 text-center text-sm"
+            th:classappend="${s.free > 0} ? 'border-green-200 bg-green-50 text-green-800' : 'border-slate-200 bg-slate-50 text-slate-400'">
+          <div class="font-medium" th:text="${s.start}">09:00</div><div class="text-xs" th:text="${s.free} + ' free'">free</div>
+        </li>
+      </ul>
+      <p class="muted mt-2">This booking itself is counted while it is open.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

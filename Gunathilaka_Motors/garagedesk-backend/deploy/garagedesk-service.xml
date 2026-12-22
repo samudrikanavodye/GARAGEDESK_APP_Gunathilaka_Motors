@@ -1,0 +1,32 @@
+<!--
+  Windows service definition for WinSW (Windows Service Wrapper).
+  Put this file next to WinSW renamed to garagedesk-service.exe, in C:\GarageDesk.
+  install-service.ps1 does this and registers the service.
+-->
+<service>
+  <id>GarageDesk</id>
+  <name>GarageDesk API</name>
+  <description>GarageDesk workshop server for Gunathilaka Motors (Spring Boot + PostgreSQL).</description>
+
+  <!-- Java 21. %JAVA_HOME% is set by the Temurin installer ("Set JAVA_HOME variable"). -->
+  <executable>%JAVA_HOME%\bin\java.exe</executable>
+  <arguments>-Xms256m -Xmx768m -Dfile.encoding=UTF-8 -jar "%BASE%\garagedesk-api.jar"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+
+  <!-- Start with Windows, after the network and PostgreSQL are up -->
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+
+  <!-- Restart if it stops unexpectedly (for example PostgreSQL was still starting) -->
+  <onfailure action="restart" delay="15 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+
+  <!-- Console output of the service; the application log is logs\garagedesk.log -->
+  <logpath>%BASE%\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>
